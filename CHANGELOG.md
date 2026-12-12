@@ -14,6 +14,10 @@ Versioning](http://semver.org/spec/v2.0.0.html) except to the first release.
   sharding roles as defined in the `sharding.roles` section of the cluster
   config — along with the `filter.ShardingRolesContain` filter to match
   instances that have all sharding roles from the set (#71).
+* `discoverer.NewConfig` creates a discoverer that retrieves instance
+  configurations from a go-config configuration builder. It allows to
+  discover instances from config files, a directory of config files,
+  environment variables, and any other sources supported by go-config (#76).
 
 ### Changed
 

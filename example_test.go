@@ -6,9 +6,12 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
+	ttconfig "github.com/tarantool/go-config/v2/tarantool"
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"go.etcd.io/etcd/tests/v3/integration"
 
@@ -330,6 +333,106 @@ func Example_subscriber_Schedule_Etcd_canceled() {
 
 	// Output:
 	// Subscribe error: context canceled
+	// Done.
+}
+
+func Example_subscriber_Schedule_Config() {
+	dir, err := os.MkdirTemp("", "go-discovery-config")
+	if err != nil {
+		fmt.Println("Unable to create a temp dir:", err)
+		return
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+
+	path := filepath.Join(dir, "config.yaml")
+	err = os.WriteFile(path, []byte(`
+database:
+  mode: ro
+groups:
+  foo:
+    replicasets:
+      bar:
+        instances:
+          zoo:
+            iproto:
+              advertise:
+                client: localhost:3011
+            roles: [crud]
+            labels:
+              tags: "any,bar,3"
+`), 0o644)
+	if err != nil {
+		fmt.Println("Unable to write a config file:", err)
+		return
+	}
+
+	// A config file is not watched, so a periodic scheduler is used to read
+	// the file again by a timer.
+	sched := scheduler.NewPeriodic(100 * time.Millisecond)
+	defer sched.Stop()
+
+	schedule := subscriber.NewSchedule(sched, discoverer.NewConfig(ttconfig.New().
+		WithConfigFile(path).
+		WithoutSchema().
+		WithEnvIgnore("TT*")))
+
+	obs := newExampleObserver()
+	// The first part of events is sent on the Subscribe call, the second
+	// one is sent when the updated file is read on the next tick.
+	obs.wgEvent.Add(2)
+
+	err = schedule.Subscribe(context.Background(), obs)
+	if err != nil {
+		fmt.Println("Subscribe error:", err)
+		return
+	}
+
+	err = os.WriteFile(path, []byte(`
+database:
+  mode: ro
+groups:
+  foo:
+    replicasets:
+      bar:
+        instances:
+          zoo:
+            iproto:
+              advertise:
+                client: localhost:3011
+            roles: [crud, vshard]
+            labels:
+              tags: "any,bar,3"
+`), 0o644)
+	if err != nil {
+		fmt.Println("Unable to write a config file:", err)
+		return
+	}
+
+	obs.wgEvent.Wait()
+	schedule.Unsubscribe(obs)
+
+	fmt.Println("Done.")
+
+	// Output:
+	// An event found.
+	// Type: add
+	// Group: foo
+	// Replicaset: bar
+	// Name: zoo
+	// Mode: ro
+	// URI: [localhost:3011]
+	// Roles: [crud]
+	// Labels: map[tags:any,bar,3]
+	// An event found.
+	// Type: update
+	// Group: foo
+	// Replicaset: bar
+	// Name: zoo
+	// Mode: ro
+	// URI: [localhost:3011]
+	// Roles: [crud vshard]
+	// Labels: map[tags:any,bar,3]
+	// Error from the observer: unsubscribed
 	// Done.
 }
 
