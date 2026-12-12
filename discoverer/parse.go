@@ -64,6 +64,12 @@ func buildInstances(
 		return nil, fmt.Errorf("failed to build tarantool config: %w", err)
 	}
 
+	return extractInstances(cfg)
+}
+
+// extractInstances parses instance configurations from a built Tarantool
+// configuration. It is shared by all discoverers of the package.
+func extractInstances(cfg config.Config) ([]discovery.Instance, error) {
 	allConfigs, err := cfg.EffectiveAll()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get effective configs: %w", err)
