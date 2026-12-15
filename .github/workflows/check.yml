@@ -107,10 +107,13 @@ jobs:
         make deps_generate
         echo "~/go/bin" >> $GITHUB_PATH
 
+    - name: Run go mod tidy
+      run: go mod tidy
+
     - name: Run generate
       run: make generate
 
-    - name: Check if the generated files are different
+    - name: Check if go mod tidy and go generate are clean
       run: |
         git diff
         test -z "$(git diff 2>&1)"

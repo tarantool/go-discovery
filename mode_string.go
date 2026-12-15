@@ -18,9 +18,9 @@ const _Mode_name = "anyrorw"
 var _Mode_index = [...]uint8{0, 3, 5, 7}
 
 func (i Mode) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_Mode_index)-1 {
+	if i < 0 || i > 2 {
 		return "Mode(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _Mode_name[_Mode_index[idx]:_Mode_index[idx+1]]
 }
