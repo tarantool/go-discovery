@@ -18,9 +18,9 @@ const _EventType_name = "addupdateremove"
 var _EventType_index = [...]uint8{0, 3, 9, 15}
 
 func (i EventType) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_EventType_index)-1 {
+	if i < 0 || i > 2 {
 		return "EventType(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _EventType_name[_EventType_index[idx]:_EventType_index[idx+1]]
 }
