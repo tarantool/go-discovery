@@ -10,6 +10,21 @@ Versioning](http://semver.org/spec/v2.0.0.html) except to the first release.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [v3.1.0] - 16.12.2026
+
+This release introduces a new `discoverer.NewConfig` discoverer backed by
+go-config builders, enabling instance discovery from config files, a
+directory of config files, environment variables, and other sources
+supported by go-config. It also adds the `ShardingRoles` field to `Instance`
+along with the `filter.ShardingRolesContain` filter to match instances by
+sharding roles.
+
+### Added
+
 * `Instance` now exposes a `ShardingRoles` field — a set of the instance's
   sharding roles as defined in the `sharding.roles` section of the cluster
   config — along with the `filter.ShardingRolesContain` filter to match
